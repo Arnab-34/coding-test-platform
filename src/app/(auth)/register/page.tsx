@@ -1,4 +1,4 @@
-// src/app/(auth)/register/page.tsx
+// src/app/(auth)/register/page.tsx (FIXED)
 'use client';
 
 import { useState } from 'react';
@@ -32,18 +32,18 @@ export default function RegisterPage() {
     } = {};
 
     // Name validation
-    if (!formData.name) {
+    if (!formData.name.trim()) {
       newErrors.name = 'Name is required';
-    } else if (formData.name.length < 2) {
+    } else if (formData.name.trim().length < 2) {
       newErrors.name = 'Name must be at least 2 characters';
-    } else if (formData.name.length > 50) {
+    } else if (formData.name.trim().length > 50) {
       newErrors.name = 'Name cannot exceed 50 characters';
     }
 
     // Email validation
-    if (!formData.email) {
+    if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    } else if (!/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(formData.email)) {
       newErrors.email = 'Email is invalid';
     }
 
@@ -52,8 +52,6 @@ export default function RegisterPage() {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 6) {
       newErrors.password = 'Password must be at least 6 characters';
-    } else if (!/(?=.*[a-z])(?=.*[A-Z])/.test(formData.password)) {
-      newErrors.password = 'Password must contain uppercase and lowercase letters';
     }
 
     // Confirm password validation
@@ -70,15 +68,24 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      console.log('Validation failed:', errors);
+      return;
+    }
 
     try {
-      await register({
+      console.log('Submitting registration:', {
         name: formData.name,
         email: formData.email,
+      });
+
+      await register({
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
         password: formData.password,
       });
-    } catch (error) {
+    } catch (error: any) {
+      console.error('Registration error:', error);
       // Error is handled by the hook with toast
     }
   };
@@ -289,8 +296,7 @@ export default function RegisterPage() {
         <p className="text-xs font-medium text-gray-700 mb-2">Password requirements:</p>
         <ul className="text-xs text-gray-600 space-y-1 list-disc list-inside">
           <li>At least 6 characters long</li>
-          <li>Contains uppercase and lowercase letters</li>
-          <li>Matches confirmation password</li>
+          <li>Passwords must match</li>
         </ul>
       </div>
     </div>
