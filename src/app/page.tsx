@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import '../app/globals.css';
+import React from 'react';
 import {
   Code2,
   Clock,
@@ -407,6 +408,7 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
 
       <style jsx>{`
         @keyframes blob {
