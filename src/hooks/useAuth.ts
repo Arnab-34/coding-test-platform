@@ -25,20 +25,15 @@ export function useAuth(): UseAuthReturn {
 
   const isAuthenticated = user !== null;
 
-  // Check authentication status
+  // Check authentication status by fetching user data
   const checkAuth = async () => {
     try {
       setIsLoading(true);
-      // You can implement a /api/auth/me endpoint to get current user
-      // For now, we'll check if user exists in state
-      const token = document.cookie
-        .split('; ')
-        .find((row) => row.startsWith('auth_token='));
-      
-      if (!token) {
-        setUser(null);
-      }
+      // Call the /api/auth/me endpoint to get current user
+      const response = await axios.get('/api/auth/me');
+      setUser(response.data.user);
     } catch (error) {
+      // If error, user is not authenticated
       setUser(null);
     } finally {
       setIsLoading(false);
@@ -98,7 +93,9 @@ export function useAuth(): UseAuthReturn {
       router.push('/login');
     } catch (error: any) {
       toast.error('Failed to logout');
-      throw error;
+      // Still clear user even if API fails
+      setUser(null);
+      router.push('/login');
     } finally {
       setIsLoading(false);
     }
@@ -119,4 +116,3 @@ export function useAuth(): UseAuthReturn {
     checkAuth,
   };
 }
-

@@ -7,27 +7,41 @@ import axios from 'axios';
 import { PlayCircle, Clock, CheckCircle, XCircle } from 'lucide-react';
 import { useTest } from '@/hooks/useTest';
 import { formatDate, formatScore } from '@/lib/utils/formatters';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function UserDashboard() {
   const router = useRouter();
+  const { user, isLoading: authLoading } = useAuth();
   const { startTest } = useTest();
   const [tests, setTests] = useState<any[]>([]);
   const [attempts, setAttempts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    console.log('Dashboard mounted');
+    console.log('Auth loading:', authLoading);
+    console.log('User:', user);
+    
+    if (!authLoading && user) {
+      console.log('User authenticated, fetching data...');
+      fetchData();
+    } else if (!authLoading && !user) {
+      console.log('No user, redirecting to login...');
+      router.push('/login');
+    }
+  }, [authLoading, user, router]);
 
   const fetchData = async () => {
     try {
       setIsLoading(true);
+      console.log('Fetching dashboard data...');
       // Note: You'll need to create these endpoints or mock the data
       // For now, using empty arrays
       setTests([]);
       setAttempts([]);
+      console.log('Dashboard data fetched');
     } catch (error) {
-      console.error('Failed to fetch data');
+      console.error('Failed to fetch data', error);
     } finally {
       setIsLoading(false);
     }
@@ -37,9 +51,26 @@ export default function UserDashboard() {
     try {
       await startTest(testId);
     } catch (error) {
-      console.error('Failed to start test');
+      console.error('Failed to start test', error);
     }
   };
+
+  // Show loading state while checking auth
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render if no user (will redirect)
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="space-y-8">
@@ -47,8 +78,16 @@ export default function UserDashboard() {
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
         <p className="mt-2 text-lg text-gray-600">
-          Welcome! Start a test to begin coding.
+          Welcome, {user.name}! Start a test to begin coding.
         </p>
+      </div>
+
+      {/* Debug Info - Remove this in production */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <h3 className="font-semibold text-blue-900 mb-2">Debug Info:</h3>
+        <pre className="text-xs text-blue-800 overflow-auto">
+          {JSON.stringify({ user, authLoading, isLoading }, null, 2)}
+        </pre>
       </div>
 
       {/* Stats Cards */}

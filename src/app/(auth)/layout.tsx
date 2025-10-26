@@ -1,7 +1,7 @@
 // src/app/(auth)/layout.tsx
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { Code2 } from 'lucide-react';
@@ -9,19 +9,27 @@ import { Code2 } from 'lucide-react';
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    if (!isLoading && user) {
-      // Redirect authenticated users
-      if (user.role === 'admin') {
-        router.push('/admin/dashboard');
-      } else {
-        router.push('/dashboard');
+    // Only check after initial auth loading is done
+    if (!isLoading) {
+      setIsChecking(false);
+      
+      // Only redirect if user exists after loading is complete
+      if (user) {
+        // Redirect authenticated users
+        if (user.role === 'admin') {
+          router.push('/admin/dashboard');
+        } else {
+          router.push('/dashboard');
+        }
       }
     }
   }, [user, isLoading, router]);
 
-  if (isLoading) {
+  // Show loading state while checking authentication
+  if (isLoading || isChecking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -29,7 +37,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     );
   }
 
-  // Don't render auth pages if user is already logged in
+  // Don't render auth pages if user is already logged in (will redirect)
   if (user) {
     return null;
   }
