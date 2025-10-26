@@ -103,7 +103,7 @@ const ProblemSchema = new Schema<IProblem>(
       max: [100, 'Score cannot exceed 100'],
     },
     createdBy: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId as unknown as StringConstructor,
       ref: 'User',
       required: true,
     },

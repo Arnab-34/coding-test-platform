@@ -29,12 +29,12 @@ const RoundScoreSchema = new Schema<IRoundScore>(
 const TestAttemptSchema = new Schema<ITestAttempt>(
   {
     userId: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId as unknown as StringConstructor,
       ref: 'User',
       required: true,
     },
     testId: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId as unknown as StringConstructor,
       ref: 'Test',
       required: true,
     },

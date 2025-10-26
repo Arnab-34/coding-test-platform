@@ -39,17 +39,17 @@ const TestCaseResultSchema = new Schema<ITestCaseResult>(
 const SubmissionSchema = new Schema<ISubmission>(
   {
     userId: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId as unknown as StringConstructor,
       ref: 'User',
       required: true,
     },
     problemId: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId as unknown as StringConstructor,
       ref: 'Problem',
       required: true,
     },
     testAttemptId: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId as unknown as StringConstructor,
       ref: 'TestAttempt',
       required: true,
     },

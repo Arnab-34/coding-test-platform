@@ -6,7 +6,7 @@ import { DifficultyLevel } from '@/lib/types/problem.types';
 const RoundProblemSchema = new Schema<IRoundProblem>(
   {
     problemId: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId as unknown as StringConstructor,
       ref: 'Problem',
       required: true,
     },
@@ -77,7 +77,7 @@ const TestSchema = new Schema<ITest>(
       default: true,
     },
     createdBy: {
-      type: Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId as unknown as StringConstructor,
       ref: 'User',
       required: true,
     },

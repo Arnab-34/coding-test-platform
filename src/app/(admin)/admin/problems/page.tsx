@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import Link from 'next/link';
-import { Plus, Edit, Trash2, Search } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, FileQuestion } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDate } from '@/lib/utils/formatters';
 import { DIFFICULTY_COLORS } from '@/lib/utils/constants';
