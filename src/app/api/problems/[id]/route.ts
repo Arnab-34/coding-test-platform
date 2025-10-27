@@ -2,45 +2,62 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db/mongodb';
 import Problem from '@/lib/db/models/Problem';
-import { requireAuth } from '@/lib/auth/middleware';
-import { ERROR_MESSAGES } from '@/lib/utils/constants';
+import { verifySession } from '@/lib/auth/session';
 
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
-    const auth = await requireAuth(request);
-    if (auth.response) return auth.response;
+    // Verify user is authenticated
+    const session = await verifySession();
+    if (!session) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
 
     await connectDB();
 
-    const problem = await Problem.findById(params.id);
+    const problemId = params.id;
+
+    // Fetch problem
+    const problem = await Problem.findById(problemId)
+      .select('-createdBy -updatedAt -__v')
+      .lean();
 
     if (!problem) {
       return NextResponse.json(
-        { error: ERROR_MESSAGES.PROBLEM_NOT_FOUND },
+        { error: 'Problem not found' },
         { status: 404 }
       );
     }
 
-    // Format problem for user (hide hidden test cases)
-    const problemObj = problem.toObject();
-    const formattedProblem = {
-      _id: problemObj._id,
-      title: problemObj.title,
-      description: problemObj.description,
-      difficulty: problemObj.difficulty,
-      examples: problemObj.examples,
-      constraints: problemObj.constraints,
-      tags: problemObj.tags,
-      score: problemObj.score,
-      visibleTestCases: problem.testCases.filter((tc) => !tc.isHidden),
+    // Separate visible and hidden test cases
+    const visibleTestCases = problem.testCases?.filter((tc: any) => !tc.isHidden) || [];
+
+    // Transform problem response
+    const problemResponse = {
+      _id: problem._id.toString(),
+      title: problem.title,
+      description: problem.description,
+      difficulty: problem.difficulty,
+      examples: problem.examples || [],
+      visibleTestCases,
+      constraints: problem.constraints,
+      tags: problem.tags || [],
+      score: problem.score,
+      createdAt: problem.createdAt,
+      totalTestCases: problem.testCases?.length || 0,
     };
 
-    return NextResponse.json({ problem: formattedProblem });
+    return NextResponse.json({
+      success: true,
+      problem: problemResponse,
+    });
   } catch (error: any) {
-    console.error('Fetch problem error:', error);
+    console.error('Error fetching problem:', error);
     return NextResponse.json(
       { error: 'Failed to fetch problem' },
       { status: 500 }
