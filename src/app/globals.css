@@ -29,10 +29,11 @@
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--border));
   }
   body {
-    @apply bg-background text-foreground;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
   }
 }
 
@@ -104,7 +105,8 @@ html {
 
 /* Monaco Editor fixes */
 .monaco-editor {
-  @apply rounded-lg overflow-hidden;
+  border-radius: 0.5rem;
+  overflow: hidden;
 }
 
 /* Fade In Animation */
@@ -125,12 +127,17 @@ html {
 
 /* Code block styling */
 pre {
-  @apply bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto;
+  background-color: rgb(17 24 39);
+  color: rgb(243 244 246);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
   font-family: 'Courier New', Courier, monospace;
 }
 
 code {
-  @apply text-sm;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-family: 'Courier New', Courier, monospace;
 }
 
@@ -155,12 +162,19 @@ code {
 
 /* Gradient text */
 .gradient-text {
-  @apply bg-clip-text text-transparent bg-linear-to-r from-blue-600 to-indigo-600;
+  background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(to right, rgb(37 99 235), rgb(79 70 229));
 }
 
 /* Card hover effect */
 .card-hover {
-  @apply transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
+  transition: all 0.3s;
+}
+
+.card-hover:hover {
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  transform: translateY(-0.25rem);
 }
 
 /* Print styles */
@@ -179,74 +193,122 @@ code {
 input:focus,
 textarea:focus,
 select:focus {
-  @apply outline-none ring-2 ring-blue-500 ring-offset-2;
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(59 130 246);
+  outline-offset: 2px;
 }
 
 /* Disabled state */
 [disabled],
 .disabled {
-  @apply opacity-50 cursor-not-allowed;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Error states */
 .error-input {
-  @apply border-red-300 focus:ring-red-500 focus:border-red-300;
+  border-color: rgb(252 165 165);
+}
+
+.error-input:focus {
+  box-shadow: 0 0 0 2px rgb(239 68 68);
+  border-color: rgb(252 165 165);
 }
 
 .error-text {
-  @apply text-red-600 text-sm mt-1;
+  color: rgb(220 38 38);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  margin-top: 0.25rem;
 }
 
 /* Success states */
 .success-input {
-  @apply border-green-300 focus:ring-green-500 focus:border-green-300;
+  border-color: rgb(134 239 172);
+}
+
+.success-input:focus {
+  box-shadow: 0 0 0 2px rgb(34 197 94);
+  border-color: rgb(134 239 172);
 }
 
 /* Skeleton loading */
 .skeleton {
-  @apply animate-pulse bg-gray-200 rounded;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  background-color: rgb(229 231 235);
+  border-radius: 0.25rem;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* Prose (for rich text content) */
 .prose {
-  @apply max-w-none;
+  max-width: none;
 }
 
 .prose h1 {
-  @apply text-3xl font-bold mb-4;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
 }
 
 .prose h2 {
-  @apply text-2xl font-bold mb-3;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
 }
 
 .prose h3 {
-  @apply text-xl font-bold mb-2;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
 }
 
 .prose p {
-  @apply mb-4 leading-relaxed;
+  margin-bottom: 1rem;
+  line-height: 1.625;
 }
 
 .prose ul {
-  @apply list-disc list-inside mb-4;
+  list-style-type: disc;
+  list-style-position: inside;
+  margin-bottom: 1rem;
 }
 
 .prose ol {
-  @apply list-decimal list-inside mb-4;
+  list-style-type: decimal;
+  list-style-position: inside;
+  margin-bottom: 1rem;
 }
 
 .prose a {
-  @apply text-blue-600 hover:text-blue-800 underline;
+  color: rgb(37 99 235);
+  text-decoration: underline;
+}
+
+.prose a:hover {
+  color: rgb(30 64 175);
 }
 
 /* Responsive typography */
 @media (max-width: 640px) {
   h1 {
-    @apply text-2xl;
+    font-size: 1.5rem;
+    line-height: 2rem;
   }
   h2 {
-    @apply text-xl;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
   }
 }
 

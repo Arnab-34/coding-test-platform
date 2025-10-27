@@ -5,18 +5,20 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { 
-  Code2, 
-  PlayCircle, 
-  Clock, 
-  Trophy, 
+import {
+  Code2,
+  PlayCircle,
+  Clock,
+  Trophy,
   TrendingUp,
   BookOpen,
   ChevronRight,
   Target,
   Zap,
   Search,
-  Filter
+  Filter,
+  ClipboardList,
+  FileQuestion
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -28,6 +30,16 @@ interface Problem {
   description: string;
   tags: string[];
   solvedCount: number;
+}
+
+interface Test {
+  _id: string;
+  title: string;
+  description: string;
+  totalDuration: number;
+  totalProblems: number;
+  roundsCount: number;
+  isActive: boolean;
 }
 
 interface UserStats {
@@ -43,10 +55,12 @@ interface UserStats {
 export default function UserDashboard() {
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
-  
+
   const [problems, setProblems] = useState<Problem[]>([]);
+  const [tests, setTests] = useState<Test[]>([]);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [isLoadingProblems, setIsLoadingProblems] = useState(true);
+  const [isLoadingTests, setIsLoadingTests] = useState(true);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState('');
@@ -62,6 +76,7 @@ export default function UserDashboard() {
   useEffect(() => {
     if (user) {
       fetchProblems();
+      fetchTests();
       fetchUserStats();
     }
   }, [user, difficultyFilter, currentPage]);
@@ -96,11 +111,24 @@ export default function UserDashboard() {
     }
   };
 
+  const fetchTests = async () => {
+    try {
+      setIsLoadingTests(true);
+      const response = await axios.get('/api/tests');
+      setTests(response.data.tests || []);
+    } catch (error: any) {
+      console.error('Failed to fetch tests:', error);
+      toast.error('Failed to load tests');
+    } finally {
+      setIsLoadingTests(false);
+    }
+  };
+
   const fetchUserStats = async () => {
     try {
       setIsLoadingStats(true);
       const response = await axios.get('/api/user/stats');
-      
+
       if (response.data.success) {
         setStats(response.data.stats);
       }
@@ -265,6 +293,79 @@ export default function UserDashboard() {
             </div>
             <TrendingUp className="w-24 h-24 opacity-20" />
           </div>
+        </div>
+
+        {/* Available Tests */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 px-8 py-6 border-b border-gray-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 flex items-center">
+                  <ClipboardList className="w-7 h-7 mr-3 text-green-600" />
+                  Available Tests
+                </h2>
+                <p className="text-gray-600 mt-1">Take a timed coding test to evaluate your skills</p>
+              </div>
+            </div>
+          </div>
+
+          {isLoadingTests ? (
+            <div className="flex items-center justify-center p-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+            </div>
+          ) : tests.length === 0 ? (
+            <div className="text-center py-12">
+              <ClipboardList className="mx-auto h-12 w-12 text-gray-400" />
+              <h3 className="mt-2 text-sm font-medium text-gray-900">No tests available</h3>
+              <p className="mt-1 text-sm text-gray-500">
+                Check back later for new coding tests.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {tests.map((test) => (
+                <div
+                  key={test._id}
+                  className="p-6 hover:bg-green-50 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-gray-900 mb-2">
+                        {test.title}
+                      </h3>
+                      <p className="text-gray-600 mb-4">
+                        {test.description}
+                      </p>
+                      <div className="flex items-center space-x-6">
+                        <div className="flex items-center space-x-2 text-sm text-gray-600">
+                          <Clock className="w-4 h-4 text-blue-600" />
+                          <span className="font-medium">{test.totalDuration} minutes</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm text-gray-600">
+                          <FileQuestion className="w-4 h-4 text-purple-600" />
+                          <span className="font-medium">{test.totalProblems} problems</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm text-gray-600">
+                          <Target className="w-4 h-4 text-orange-600" />
+                          <span className="font-medium">{test.roundsCount} rounds</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="ml-6">
+                      <button
+                        onClick={() => router.push(`/test/${test._id}`)}
+                        className="flex items-center space-x-2 px-8 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors shadow-md hover:shadow-lg font-semibold"
+                      >
+                        <PlayCircle className="w-5 h-5" />
+                        <span>Take Test</span>
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Problems List */}

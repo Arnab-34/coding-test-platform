@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       user: {
         _id: user._id,
         name: user.name,
